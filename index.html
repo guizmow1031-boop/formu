@@ -1,0 +1,1904 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Pro - Gestion Clients</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Orbitron:wght@600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            color: #fff;
+            min-height: 100vh;
+        }
+
+        /* Dashboard Layout */
+        .dashboard-container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar */
+        .dashboard-sidebar {
+            width: 280px;
+            background: rgba(30, 41, 59, 0.8);
+            backdrop-filter: blur(20px);
+            border-right: 1px solid rgba(148, 163, 184, 0.1);
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+            z-index: 100;
+        }
+
+        .sidebar-header {
+            padding: 30px 25px;
+            border-bottom: 1px solid rgba(148, 163, 184, 0.1);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-icon {
+            width: 45px;
+            height: 45px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .logo h2 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.3rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #667eea, #f093fb);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .sidebar-nav {
+            flex: 1;
+            padding: 20px 15px;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            width: 100%;
+            padding: 14px 16px;
+            background: transparent;
+            border: none;
+            border-radius: 12px;
+            color: #94a3b8;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 8px;
+            position: relative;
+            text-align: left;
+        }
+
+        .nav-item:hover {
+            background: rgba(102, 126, 234, 0.1);
+            color: #e2e8f0;
+            transform: translateX(4px);
+        }
+
+        .nav-item.active {
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.2), rgba(118, 75, 162, 0.2));
+            color: #ffffff;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.2);
+        }
+
+        .nav-item.active::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 4px;
+            height: 60%;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 0 4px 4px 0;
+        }
+
+        .nav-icon {
+            width: 20px;
+            height: 20px;
+        }
+
+        .nav-badge {
+            margin-left: auto;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 2px 10px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            min-width: 24px;
+            text-align: center;
+        }
+
+        .sidebar-footer {
+            padding: 20px 15px;
+            border-top: 1px solid rgba(148, 163, 184, 0.1);
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px;
+            background: rgba(15, 23, 42, 0.5);
+            border-radius: 12px;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+        }
+
+        .user-info {
+            flex: 1;
+        }
+
+        .user-name {
+            font-weight: 700;
+            color: #e2e8f0;
+            font-size: 0.9rem;
+        }
+
+        .user-role {
+            font-size: 0.75rem;
+            color: #94a3b8;
+        }
+
+        /* Main Content */
+        .dashboard-main {
+            margin-left: 280px;
+            flex: 1;
+            padding: 30px;
+            overflow-y: auto;
+        }
+
+        .dashboard-header {
+            margin-bottom: 35px;
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .page-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #667eea, #f093fb);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* Search and Filters */
+        .search-filters {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .search-box {
+            flex: 1;
+            min-width: 300px;
+            position: relative;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 14px 18px 14px 48px;
+            background: rgba(30, 41, 59, 0.6);
+            border: 2px solid rgba(148, 163, 184, 0.2);
+            border-radius: 12px;
+            color: #e2e8f0;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+        }
+
+        .search-box input:focus {
+            outline: none;
+            border-color: #667eea;
+            background: rgba(30, 41, 59, 0.8);
+            box-shadow: 0 0 20px rgba(102, 126, 234, 0.2);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #64748b;
+        }
+
+        .filter-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 18px;
+            background: rgba(30, 41, 59, 0.6);
+            border: 2px solid rgba(148, 163, 184, 0.2);
+            border-radius: 12px;
+        }
+
+        .filter-select {
+            background: transparent;
+            border: none;
+            color: #e2e8f0;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            padding: 2px 8px;
+        }
+
+        .filter-select:focus {
+            outline: none;
+        }
+
+        /* Buttons */
+        .btn-primary {
+            padding: 12px 24px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border: none;
+            border-radius: 10px;
+            color: white;
+            font-size: 0.9rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.5);
+        }
+
+        .btn-secondary {
+            padding: 10px 18px;
+            background: rgba(102, 126, 234, 0.2);
+            border: 2px solid #667eea;
+            border-radius: 8px;
+            color: #667eea;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-secondary:hover {
+            background: rgba(102, 126, 234, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .btn-success {
+            padding: 10px 18px;
+            background: linear-gradient(135deg, #10b981, #059669);
+            border: none;
+            border-radius: 8px;
+            color: white;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-success:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(16, 185, 129, 0.4);
+        }
+
+        .btn-icon {
+            padding: 8px;
+            background: rgba(148, 163, 184, 0.1);
+            border: 1px solid rgba(148, 163, 184, 0.2);
+            border-radius: 8px;
+            color: #cbd5e1;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn-icon:hover {
+            background: rgba(102, 126, 234, 0.2);
+            border-color: #667eea;
+            color: #667eea;
+            transform: scale(1.05);
+        }
+
+        .btn-icon.btn-danger:hover {
+            background: rgba(239, 68, 68, 0.2);
+            border-color: #ef4444;
+            color: #ef4444;
+        }
+
+        /* Table */
+        .table-container {
+            background: rgba(30, 41, 59, 0.6);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(148, 163, 184, 0.1);
+            border-radius: 16px;
+            padding: 20px;
+            overflow-x: auto;
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 900px;
+        }
+
+        .data-table thead {
+            border-bottom: 2px solid rgba(148, 163, 184, 0.2);
+        }
+
+        .data-table th {
+            padding: 16px;
+            text-align: left;
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: #94a3b8;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .data-table td {
+            padding: 18px 16px;
+            border-bottom: 1px solid rgba(148, 163, 184, 0.1);
+            font-size: 0.9rem;
+            color: #e2e8f0;
+        }
+
+        .data-table tbody tr {
+            transition: all 0.2s ease;
+        }
+
+        .data-table tbody tr:hover {
+            background: rgba(102, 126, 234, 0.05);
+        }
+
+        .client-cell {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .client-avatar {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 1.1rem;
+            color: white;
+            flex-shrink: 0;
+        }
+
+        .client-name {
+            font-weight: 700;
+            color: #e2e8f0;
+            margin-bottom: 2px;
+        }
+
+        .client-id {
+            font-size: 0.75rem;
+            color: #64748b;
+        }
+
+        .contact-cell {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .contact-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.85rem;
+            color: #94a3b8;
+        }
+
+        .table-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        /* Badges */
+        .plan-badge {
+            display: inline-block;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .plan-starter {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+            box-shadow: 0 2px 10px rgba(16, 185, 129, 0.3);
+        }
+
+        .plan-premium {
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            color: white;
+            box-shadow: 0 2px 10px rgba(245, 158, 11, 0.3);
+        }
+
+        .plan-pro {
+            background: linear-gradient(135deg, #8b5cf6, #7c3aed);
+            color: white;
+            box-shadow: 0 2px 10px rgba(139, 92, 246, 0.3);
+        }
+
+        .plan-trial {
+            background: linear-gradient(135deg, #6b7280, #4b5563);
+            color: white;
+            box-shadow: 0 2px 10px rgba(107, 114, 128, 0.3);
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .status-progress {
+            background: rgba(59, 130, 246, 0.2);
+            color: #60a5fa;
+            border: 1px solid rgba(59, 130, 246, 0.3);
+        }
+
+        .status-completed {
+            background: rgba(16, 185, 129, 0.2);
+            color: #34d399;
+            border: 1px solid rgba(16, 185, 129, 0.3);
+        }
+
+        .status-pending {
+            background: rgba(251, 146, 60, 0.2);
+            color: #fb923c;
+            border: 1px solid rgba(251, 146, 60, 0.3);
+        }
+
+        /* Cards Grid */
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 20px;
+        }
+
+        .card {
+            background: rgba(30, 41, 59, 0.6);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(148, 163, 184, 0.1);
+            border-radius: 16px;
+            padding: 24px;
+            transition: all 0.3s ease;
+        }
+
+        .card:hover {
+            border-color: rgba(102, 126, 234, 0.4);
+            box-shadow: 0 8px 30px rgba(102, 126, 234, 0.2);
+            transform: translateY(-4px);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .card-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 700;
+            font-size: 1.1rem;
+            color: #e2e8f0;
+        }
+
+        .card-meta {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 14px;
+            flex-wrap: wrap;
+        }
+
+        .type-badge {
+            padding: 4px 12px;
+            background: rgba(102, 126, 234, 0.2);
+            border: 1px solid rgba(102, 126, 234, 0.3);
+            border-radius: 6px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #a78bfa;
+        }
+
+        .date-badge {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            padding: 4px 12px;
+            background: rgba(148, 163, 184, 0.1);
+            border-radius: 6px;
+            font-size: 0.8rem;
+            color: #94a3b8;
+        }
+
+        .card-description {
+            color: #cbd5e1;
+            line-height: 1.6;
+            margin-bottom: 16px;
+            font-size: 0.9rem;
+        }
+
+        .card-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 16px;
+        }
+
+        .meeting-datetime {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 14px;
+            padding: 12px;
+            background: rgba(15, 23, 42, 0.5);
+            border-radius: 10px;
+        }
+
+        .datetime-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #94a3b8;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .meeting-type-badge {
+            padding: 6px 14px;
+            background: linear-gradient(135deg, rgba(14, 165, 233, 0.2), rgba(6, 182, 212, 0.2));
+            border: 1px solid rgba(14, 165, 233, 0.3);
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #38bdf8;
+        }
+
+        .meet-link {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 14px;
+            padding: 12px;
+            background: rgba(15, 23, 42, 0.5);
+            border: 2px dashed rgba(14, 165, 233, 0.3);
+            border-radius: 10px;
+        }
+
+        .meet-link input {
+            flex: 1;
+            background: transparent;
+            border: none;
+            color: #38bdf8;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+
+        .meet-link input:focus {
+            outline: none;
+        }
+
+        .btn-copy {
+            padding: 6px 12px;
+            background: linear-gradient(135deg, #0ea5e9, #0284c7);
+            border: none;
+            border-radius: 6px;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.85rem;
+        }
+
+        .btn-copy:hover {
+            transform: scale(1.05);
+        }
+
+        /* Modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(5px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            padding: 20px;
+        }
+
+        .modal-overlay.show {
+            display: flex;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal-content {
+            background: linear-gradient(135deg, #1e293b, #0f172a);
+            border: 2px solid rgba(102, 126, 234, 0.3);
+            border-radius: 24px;
+            max-width: 700px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(102, 126, 234, 0.3);
+            animation: slideUp 0.3s ease;
+        }
+
+        @keyframes slideUp {
+            from {
+                transform: translateY(20px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 25px 30px;
+            border-bottom: 2px solid rgba(148, 163, 184, 0.1);
+        }
+
+        .modal-header h2 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.6rem;
+            color: #667eea;
+        }
+
+        .btn-close {
+            width: 36px;
+            height: 36px;
+            background: rgba(148, 163, 184, 0.1);
+            border: 1px solid rgba(148, 163, 184, 0.2);
+            border-radius: 8px;
+            color: #cbd5e1;
+            font-size: 1.3rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn-close:hover {
+            background: rgba(239, 68, 68, 0.2);
+            border-color: #ef4444;
+            color: #ef4444;
+        }
+
+        .modal-body {
+            padding: 30px;
+        }
+
+        .client-detail-header {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            padding: 20px;
+            background: rgba(30, 41, 59, 0.6);
+            border-radius: 16px;
+            margin-bottom: 25px;
+        }
+
+        .client-avatar-large {
+            width: 70px;
+            height: 70px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 2rem;
+            color: white;
+            box-shadow: 0 4px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .client-detail-header h3 {
+            font-size: 1.5rem;
+            margin-bottom: 8px;
+            color: #e2e8f0;
+        }
+
+        .detail-section {
+            margin-bottom: 25px;
+            padding: 20px;
+            background: rgba(15, 23, 42, 0.4);
+            border-radius: 12px;
+            border-left: 4px solid #667eea;
+        }
+
+        .detail-section h4 {
+            font-size: 1.1rem;
+            color: #667eea;
+            margin-bottom: 14px;
+            font-weight: 700;
+        }
+
+        .detail-section p {
+            color: #cbd5e1;
+            line-height: 1.8;
+            margin-bottom: 10px;
+        }
+
+        .detail-actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        /* Form Styles */
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            color: #e2e8f0;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .form-input,
+        .form-select,
+        .form-textarea {
+            width: 100%;
+            padding: 12px 16px;
+            background: rgba(30, 41, 59, 0.6);
+            border: 2px solid rgba(148, 163, 184, 0.2);
+            border-radius: 10px;
+            color: #e2e8f0;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+        }
+
+        .form-input:focus,
+        .form-select:focus,
+        .form-textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            background: rgba(30, 41, 59, 0.8);
+            box-shadow: 0 0 15px rgba(102, 126, 234, 0.2);
+        }
+
+        .form-textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .success-message {
+            background: rgba(16, 185, 129, 0.2);
+            border: 2px solid #10b981;
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 20px;
+            color: #34d399;
+            font-weight: 600;
+            text-align: center;
+            animation: slideDown 0.3s ease;
+        }
+
+        @keyframes slideDown {
+            from {
+                transform: translateY(-10px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        /* Mobile Menu Toggle */
+        .mobile-menu-toggle {
+            display: none;
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 200;
+            width: 56px;
+            height: 56px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border: none;
+            border-radius: 50%;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+            box-shadow: 0 4px 20px rgba(102, 126, 234, 0.5);
+        }
+
+        /* View Content Containers */
+        .view-content {
+            display: none;
+        }
+
+        .view-content.active {
+            display: block;
+        }
+
+        /* Responsive */
+        @media (max-width: 1200px) {
+            .cards-grid {
+                grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            }
+        }
+
+        @media (max-width: 768px) {
+            .dashboard-sidebar {
+                transform: translateX(-100%);
+                transition: transform 0.3s ease;
+            }
+
+            .dashboard-sidebar.mobile-open {
+                transform: translateX(0);
+            }
+
+            .dashboard-main {
+                margin-left: 0;
+                padding: 20px 15px;
+            }
+
+            .page-title {
+                font-size: 1.5rem;
+            }
+
+            .search-filters {
+                flex-direction: column;
+            }
+
+            .search-box {
+                min-width: 100%;
+            }
+
+            .cards-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .header-content {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .mobile-menu-toggle {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            }
+
+            .modal-content {
+                margin: 10px;
+            }
+
+            .data-table {
+                font-size: 0.85rem;
+            }
+
+            .data-table th,
+            .data-table td {
+                padding: 12px 8px;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: rgba(15, 23, 42, 0.5);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: linear-gradient(135deg, #5568d3, #6a3d94);
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Sidebar -->
+        <aside class="dashboard-sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <div class="logo-icon">📊</div>
+                    <h2>Dashboard Pro</h2>
+                </div>
+            </div>
+
+            <nav class="sidebar-nav">
+                <button class="nav-item active" data-view="clients">
+                    <span class="nav-icon">👥</span>
+                    <span>Clients</span>
+                    <span class="nav-badge" id="clientsCount">3</span>
+                </button>
+                
+                <button class="nav-item" data-view="actions">
+                    <span class="nav-icon">📋</span>
+                    <span>Actions / Tickets</span>
+                    <span class="nav-badge" id="actionsCount">2</span>
+                </button>
+                
+                <button class="nav-item" data-view="meetings">
+                    <span class="nav-icon">📅</span>
+                    <span>Réunions</span>
+                    <span class="nav-badge" id="meetingsCount">2</span>
+                </button>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="user-profile">
+                    <div class="user-avatar">👤</div>
+                    <div class="user-info">
+                        <div class="user-name">Admin</div>
+                        <div class="user-role">Gestionnaire</div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="dashboard-main">
+            <!-- Header -->
+            <header class="dashboard-header">
+                <div class="header-content">
+                    <h1 class="page-title" id="pageTitle">👥 Gestion des Clients</h1>
+                    <button class="btn-primary" id="addNewBtn" onclick="openAddModal()">
+                        <span>➕</span>
+                        <span id="addBtnText">Nouveau Client</span>
+                    </button>
+                </div>
+
+                <!-- Search and Filters -->
+                <div class="search-filters">
+                    <div class="search-box">
+                        <span class="search-icon">🔍</span>
+                        <input type="text" id="searchInput" placeholder="Rechercher par nom, email...">
+                    </div>
+
+                    <div class="filter-group" id="filterGroup">
+                        <span>🔽</span>
+                        <select id="planFilter" class="filter-select">
+                            <option value="all">Tous les plans</option>
+                            <option value="Starter">Starter</option>
+                            <option value="Premium">Premium</option>
+                            <option value="Pro">Pro</option>
+                            <option value="Essai">Essai</option>
+                        </select>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Clients View -->
+            <div class="view-content active" id="clientsView">
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Client</th>
+                                <th>Contact</th>
+                                <th>Plan</th>
+                                <th>Inscription</th>
+                                <th>Dernière action</th>
+                                <th>Prochaine réunion</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="clientsTableBody">
+                            <!-- Data will be inserted here by JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Actions View -->
+            <div class="view-content" id="actionsView">
+                <div class="cards-grid" id="actionsGrid">
+                    <!-- Cards will be inserted here by JS -->
+                </div>
+            </div>
+
+            <!-- Meetings View -->
+            <div class="view-content" id="meetingsView">
+                <div class="cards-grid" id="meetingsGrid">
+                    <!-- Cards will be inserted here by JS -->
+                </div>
+            </div>
+        </main>
+
+        <!-- Mobile Menu Toggle -->
+        <button class="mobile-menu-toggle" id="mobileMenuToggle">☰</button>
+    </div>
+
+    <!-- Add/Edit Client Modal -->
+    <div class="modal-overlay" id="clientFormModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="clientFormTitle">➕ Ajouter un Client</h2>
+                <button class="btn-close" onclick="closeModal('clientFormModal')">✕</button>
+            </div>
+            <div class="modal-body">
+                <form id="clientForm" onsubmit="saveClient(event)">
+                    <input type="hidden" id="clientId">
+                    
+                    <div class="form-group">
+                        <label class="form-label">Nom complet *</label>
+                        <input type="text" class="form-input" id="clientName" required>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Email *</label>
+                            <input type="email" class="form-input" id="clientEmail" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Téléphone *</label>
+                            <input type="tel" class="form-input" id="clientPhone" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Plan *</label>
+                        <select class="form-select" id="clientPlan" required>
+                            <option value="">Sélectionner un plan</option>
+                            <option value="Starter">Starter</option>
+                            <option value="Premium">Premium</option>
+                            <option value="Pro">Pro</option>
+                            <option value="Essai">Essai</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Notes</label>
+                        <textarea class="form-textarea" id="clientNotes" placeholder="Notes sur le client..."></textarea>
+                    </div>
+
+                    <div class="detail-actions">
+                        <button type="submit" class="btn-primary">💾 Enregistrer</button>
+                        <button type="button" class="btn-secondary" onclick="closeModal('clientFormModal')">Annuler</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add/Edit Action Modal -->
+    <div class="modal-overlay" id="actionFormModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="actionFormTitle">➕ Ajouter une Action</h2>
+                <button class="btn-close" onclick="closeModal('actionFormModal')">✕</button>
+            </div>
+            <div class="modal-body">
+                <form id="actionForm" onsubmit="saveAction(event)">
+                    <input type="hidden" id="actionId">
+                    
+                    <div class="form-group">
+                        <label class="form-label">Client *</label>
+                        <select class="form-select" id="actionClientId" required>
+                            <option value="">Sélectionner un client</option>
+                        </select>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Type d'action *</label>
+                            <select class="form-select" id="actionType" required>
+                                <option value="">Sélectionner</option>
+                                <option value="modification">Modification</option>
+                                <option value="design">Design</option>
+                                <option value="support">Support</option>
+                                <option value="autre">Autre</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Statut *</label>
+                            <select class="form-select" id="actionStatus" required>
+                                <option value="">Sélectionner</option>
+                                <option value="a-planifier">À planifier</option>
+                                <option value="en-cours">En cours</option>
+                                <option value="termine">Terminé</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Description *</label>
+                        <textarea class="form-textarea" id="actionDescription" required placeholder="Détails de l'action..."></textarea>
+                    </div>
+
+                    <div class="detail-actions">
+                        <button type="submit" class="btn-primary">💾 Enregistrer</button>
+                        <button type="button" class="btn-secondary" onclick="closeModal('actionFormModal')">Annuler</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add/Edit Meeting Modal -->
+    <div class="modal-overlay" id="meetingFormModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="meetingFormTitle">➕ Planifier une Réunion</h2>
+                <button class="btn-close" onclick="closeModal('meetingFormModal')">✕</button>
+            </div>
+            <div class="modal-body">
+                <form id="meetingForm" onsubmit="saveMeeting(event)">
+                    <input type="hidden" id="meetingId">
+                    
+                    <div class="form-group">
+                        <label class="form-label">Client *</label>
+                        <select class="form-select" id="meetingClientId" required>
+                            <option value="">Sélectionner un client</option>
+                        </select>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Date *</label>
+                            <input type="date" class="form-input" id="meetingDate" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Heure *</label>
+                            <input type="time" class="form-input" id="meetingTime" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Type de réunion *</label>
+                        <select class="form-select" id="meetingType" required>
+                            <option value="">Sélectionner</option>
+                            <option value="google-meet">Google Meet</option>
+                            <option value="phone">Téléphone</option>
+                            <option value="in-person">Présentiel</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Lien Google Meet (optionnel)</label>
+                        <input type="url" class="form-input" id="meetingLink" placeholder="https://meet.google.com/...">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Notes</label>
+                        <textarea class="form-textarea" id="meetingNotes" placeholder="Notes sur la réunion..."></textarea>
+                    </div>
+
+                    <div class="detail-actions">
+                        <button type="submit" class="btn-primary">💾 Enregistrer</button>
+                        <button type="button" class="btn-secondary" onclick="closeModal('meetingFormModal')">Annuler</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Client Detail Modal -->
+    <div class="modal-overlay" id="clientDetailModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>📋 Détails du Client</h2>
+                <button class="btn-close" onclick="closeModal('clientDetailModal')">✕</button>
+            </div>
+            <div class="modal-body" id="clientDetailBody">
+                <!-- Content will be inserted by JS -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Sample Data
+        let clients = [
+            {
+                id: '1',
+                name: 'Jean Dupont',
+                email: 'jean@exemple.com',
+                phone: '+33 6 12 34 56 78',
+                plan: 'Premium',
+                registrationDate: '2024-01-15',
+                notes: 'Client VIP - Très satisfait du service',
+                lastAction: 'Modification design',
+                nextMeeting: '2024-02-10 14:00'
+            },
+            {
+                id: '2',
+                name: 'Marie Martin',
+                email: 'marie@exemple.com',
+                phone: '+33 6 98 76 54 32',
+                plan: 'Starter',
+                registrationDate: '2024-01-20',
+                notes: 'Nouveau projet e-commerce',
+                lastAction: 'Support technique',
+                nextMeeting: '2024-02-08 10:00'
+            },
+            {
+                id: '3',
+                name: 'Pierre Bernard',
+                email: 'pierre@exemple.com',
+                phone: '+33 6 45 67 89 01',
+                plan: 'Pro',
+                registrationDate: '2024-01-25',
+                notes: 'Besoin de formation',
+                lastAction: 'Consultation initiale',
+                nextMeeting: ''
+            }
+        ];
+
+        let actions = [
+            {
+                id: '1',
+                clientId: '1',
+                clientName: 'Jean Dupont',
+                type: 'modification',
+                status: 'en-cours',
+                date: '2024-02-01',
+                description: 'Modification de la page d\'accueil - ajout section blog'
+            },
+            {
+                id: '2',
+                clientId: '2',
+                clientName: 'Marie Martin',
+                type: 'support',
+                status: 'termine',
+                date: '2024-02-02',
+                description: 'Assistance technique pour configuration email'
+            },
+            {
+                id: '3',
+                clientId: '3',
+                clientName: 'Pierre Bernard',
+                type: 'design',
+                status: 'a-planifier',
+                date: '2024-02-03',
+                description: 'Création de maquettes pour nouveau site'
+            }
+        ];
+
+        let meetings = [
+            {
+                id: '1',
+                clientId: '1',
+                clientName: 'Jean Dupont',
+                date: '2024-02-10',
+                time: '14:00',
+                type: 'google-meet',
+                meetLink: 'https://meet.google.com/abc-defg-hij',
+                notes: 'Discussion sur les nouvelles fonctionnalités'
+            },
+            {
+                id: '2',
+                clientId: '2',
+                clientName: 'Marie Martin',
+                date: '2024-02-08',
+                time: '10:00',
+                type: 'phone',
+                notes: 'Suivi projet e-commerce'
+            }
+        ];
+
+        let currentView = 'clients';
+        let editingClientId = null;
+        let editingActionId = null;
+        let editingMeetingId = null;
+
+        // Helper Functions
+        function getPlanBadge(plan) {
+            const classes = {
+                'Starter': 'plan-starter',
+                'Premium': 'plan-premium',
+                'Pro': 'plan-pro',
+                'Essai': 'plan-trial'
+            };
+            return `<span class="plan-badge ${classes[plan]}">${plan}</span>`;
+        }
+
+        function getStatusBadge(status) {
+            const badges = {
+                'en-cours': { class: 'status-progress', label: 'En cours', icon: '⏳' },
+                'termine': { class: 'status-completed', label: 'Terminé', icon: '✅' },
+                'a-planifier': { class: 'status-pending', label: 'À planifier', icon: '⚠️' }
+            };
+            const badge = badges[status];
+            return `<span class="status-badge ${badge.class}">${badge.icon} ${badge.label}</span>`;
+        }
+
+        function formatDate(dateString) {
+            if (!dateString) return '-';
+            const date = new Date(dateString);
+            return date.toLocaleDateString('fr-FR');
+        }
+
+        function generateId() {
+            return Date.now().toString();
+        }
+
+        // Render Clients Table
+        function renderClients(filterPlan = 'all', searchTerm = '') {
+            const tbody = document.getElementById('clientsTableBody');
+            const filtered = clients.filter(client => {
+                const matchesPlan = filterPlan === 'all' || client.plan === filterPlan;
+                const matchesSearch = client.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                                    client.email.toLowerCase().includes(searchTerm.toLowerCase());
+                return matchesPlan && matchesSearch;
+            });
+
+            tbody.innerHTML = filtered.map(client => `
+                <tr>
+                    <td>
+                        <div class="client-cell">
+                            <div class="client-avatar">${client.name.charAt(0)}</div>
+                            <div>
+                                <div class="client-name">${client.name}</div>
+                                <div class="client-id">ID: ${client.id}</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="contact-cell">
+                            <div class="contact-item">📧 ${client.email}</div>
+                            <div class="contact-item">📞 ${client.phone}</div>
+                        </div>
+                    </td>
+                    <td>${getPlanBadge(client.plan)}</td>
+                    <td>${formatDate(client.registrationDate)}</td>
+                    <td>${client.lastAction || '-'}</td>
+                    <td>${client.nextMeeting ? `📅 ${formatDate(client.nextMeeting)}` : '-'}</td>
+                    <td>
+                        <div class="table-actions">
+                            <button class="btn-icon" onclick="showClientDetail('${client.id}')" title="Voir détails">👁️</button>
+                            <button class="btn-icon" onclick="editClient('${client.id}')" title="Modifier">✏️</button>
+                            <button class="btn-icon btn-danger" onclick="deleteClient('${client.id}')" title="Supprimer">🗑️</button>
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // Render Actions Cards
+        function renderActions() {
+            const grid = document.getElementById('actionsGrid');
+            grid.innerHTML = actions.map(action => `
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">
+                            📋 ${action.clientName}
+                        </div>
+                        ${getStatusBadge(action.status)}
+                    </div>
+                    <div class="card-meta">
+                        <span class="type-badge">${action.type}</span>
+                        <span class="date-badge">🕒 ${formatDate(action.date)}</span>
+                    </div>
+                    <p class="card-description">${action.description}</p>
+                    <div class="card-actions">
+                        <button class="btn-secondary" onclick="editAction('${action.id}')">✏️ Modifier</button>
+                        <button class="btn-icon btn-danger" onclick="deleteAction('${action.id}')" title="Supprimer">🗑️</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Render Meetings Cards
+        function renderMeetings() {
+            const grid = document.getElementById('meetingsGrid');
+            grid.innerHTML = meetings.map(meeting => `
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">
+                            🎥 ${meeting.clientName}
+                        </div>
+                        <span class="meeting-type-badge">
+                            ${meeting.type === 'google-meet' ? '📹 Google Meet' : meeting.type === 'phone' ? '📞 Téléphone' : '🤝 Présentiel'}
+                        </span>
+                    </div>
+                    <div class="meeting-datetime">
+                        <div class="datetime-item">📅 ${formatDate(meeting.date)}</div>
+                        <div class="datetime-item">🕒 ${meeting.time}</div>
+                    </div>
+                    ${meeting.meetLink ? `
+                        <div class="meet-link">
+                            <input type="text" value="${meeting.meetLink}" readonly>
+                            <button class="btn-copy" onclick="copyToClipboard('${meeting.meetLink}')">📋</button>
+                        </div>
+                    ` : ''}
+                    <p class="card-description">${meeting.notes}</p>
+                    <div class="card-actions">
+                        ${meeting.meetLink ? `<button class="btn-primary" onclick="window.open('${meeting.meetLink}', '_blank')">🚀 Rejoindre</button>` : ''}
+                        <button class="btn-secondary" onclick="editMeeting('${meeting.id}')">✏️ Modifier</button>
+                        <button class="btn-icon btn-danger" onclick="deleteMeeting('${meeting.id}')" title="Supprimer">🗑️</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Client Functions
+        function openAddModal() {
+            if (currentView === 'clients') {
+                editingClientId = null;
+                document.getElementById('clientFormTitle').textContent = '➕ Ajouter un Client';
+                document.getElementById('clientForm').reset();
+                document.getElementById('clientId').value = '';
+                openModal('clientFormModal');
+            } else if (currentView === 'actions') {
+                editingActionId = null;
+                document.getElementById('actionFormTitle').textContent = '➕ Ajouter une Action';
+                document.getElementById('actionForm').reset();
+                document.getElementById('actionId').value = '';
+                populateClientSelect('actionClientId');
+                openModal('actionFormModal');
+            } else if (currentView === 'meetings') {
+                editingMeetingId = null;
+                document.getElementById('meetingFormTitle').textContent = '➕ Planifier une Réunion';
+                document.getElementById('meetingForm').reset();
+                document.getElementById('meetingId').value = '';
+                populateClientSelect('meetingClientId');
+                openModal('meetingFormModal');
+            }
+        }
+
+        function saveClient(event) {
+            event.preventDefault();
+            
+            const clientData = {
+                id: document.getElementById('clientId').value || generateId(),
+                name: document.getElementById('clientName').value,
+                email: document.getElementById('clientEmail').value,
+                phone: document.getElementById('clientPhone').value,
+                plan: document.getElementById('clientPlan').value,
+                notes: document.getElementById('clientNotes').value,
+                registrationDate: document.getElementById('clientId').value ? 
+                    clients.find(c => c.id === document.getElementById('clientId').value).registrationDate : 
+                    new Date().toISOString().split('T')[0],
+                lastAction: document.getElementById('clientId').value ? 
+                    clients.find(c => c.id === document.getElementById('clientId').value).lastAction : '',
+                nextMeeting: document.getElementById('clientId').value ? 
+                    clients.find(c => c.id === document.getElementById('clientId').value).nextMeeting : ''
+            };
+
+            if (document.getElementById('clientId').value) {
+                // Edit existing
+                const index = clients.findIndex(c => c.id === clientData.id);
+                clients[index] = clientData;
+            } else {
+                // Add new
+                clients.push(clientData);
+            }
+
+            closeModal('clientFormModal');
+            renderClients();
+            updateCounts();
+            showSuccessMessage('Client enregistré avec succès ! ✅');
+        }
+
+        function editClient(id) {
+            const client = clients.find(c => c.id === id);
+            if (!client) return;
+
+            editingClientId = id;
+            document.getElementById('clientFormTitle').textContent = '✏️ Modifier le Client';
+            document.getElementById('clientId').value = client.id;
+            document.getElementById('clientName').value = client.name;
+            document.getElementById('clientEmail').value = client.email;
+            document.getElementById('clientPhone').value = client.phone;
+            document.getElementById('clientPlan').value = client.plan;
+            document.getElementById('clientNotes').value = client.notes;
+            openModal('clientFormModal');
+        }
+
+        function deleteClient(id) {
+            if (confirm('Êtes-vous sûr de vouloir supprimer ce client ? Cette action est irréversible.')) {
+                clients = clients.filter(c => c.id !== id);
+                actions = actions.filter(a => a.clientId !== id);
+                meetings = meetings.filter(m => m.clientId !== id);
+                renderClients();
+                updateCounts();
+                showSuccessMessage('Client supprimé avec succès ! ✅');
+            }
+        }
+
+        function showClientDetail(id) {
+            const client = clients.find(c => c.id === id);
+            if (!client) return;
+
+            const clientActions = actions.filter(a => a.clientId === id);
+            const clientMeetings = meetings.filter(m => m.clientId === id);
+
+            document.getElementById('clientDetailBody').innerHTML = `
+                <div class="client-detail-header">
+                    <div class="client-avatar-large">${client.name.charAt(0)}</div>
+                    <div>
+                        <h3>${client.name}</h3>
+                        ${getPlanBadge(client.plan)}
+                    </div>
+                </div>
+                <div class="detail-section">
+                    <h4>📧 Informations de contact</h4>
+                    <p>📧 ${client.email}</p>
+                    <p>📞 ${client.phone}</p>
+                    <p>📅 Inscrit le ${formatDate(client.registrationDate)}</p>
+                </div>
+                <div class="detail-section">
+                    <h4>📝 Notes</h4>
+                    <p>${client.notes || 'Aucune note'}</p>
+                </div>
+                <div class="detail-section">
+                    <h4>📋 Actions récentes (${clientActions.length})</h4>
+                    ${clientActions.length > 0 ? clientActions.map(a => `
+                        <p>• ${a.description} - ${getStatusBadge(a.status)}</p>
+                    `).join('') : '<p>Aucune action</p>'}
+                </div>
+                <div class="detail-section">
+                    <h4>📅 Réunions (${clientMeetings.length})</h4>
+                    ${clientMeetings.length > 0 ? clientMeetings.map(m => `
+                        <p>• ${formatDate(m.date)} à ${m.time} - ${m.notes}</p>
+                    `).join('') : '<p>Aucune réunion</p>'}
+                </div>
+                <div class="detail-actions">
+                    <button class="btn-primary" onclick="closeModal('clientDetailModal'); openAddActionForClient('${client.id}')">➕ Ajouter une action</button>
+                    <button class="btn-primary" onclick="closeModal('clientDetailModal'); openAddMeetingForClient('${client.id}')">📅 Planifier une réunion</button>
+                    <button class="btn-secondary" onclick="closeModal('clientDetailModal'); editClient('${client.id}')">✏️ Modifier</button>
+                </div>
+            `;
+            openModal('clientDetailModal');
+        }
+
+        // Action Functions
+        function saveAction(event) {
+            event.preventDefault();
+            
+            const clientId = document.getElementById('actionClientId').value;
+            const client = clients.find(c => c.id === clientId);
+            
+            const actionData = {
+                id: document.getElementById('actionId').value || generateId(),
+                clientId: clientId,
+                clientName: client.name,
+                type: document.getElementById('actionType').value,
+                status: document.getElementById('actionStatus').value,
+                date: new Date().toISOString().split('T')[0],
+                description: document.getElementById('actionDescription').value
+            };
+
+            if (document.getElementById('actionId').value) {
+                // Edit existing
+                const index = actions.findIndex(a => a.id === actionData.id);
+                actions[index] = actionData;
+            } else {
+                // Add new
+                actions.push(actionData);
+            }
+
+            // Update client's last action
+            const clientIndex = clients.findIndex(c => c.id === clientId);
+            clients[clientIndex].lastAction = actionData.description.substring(0, 30) + '...';
+
+            closeModal('actionFormModal');
+            renderActions();
+            renderClients();
+            updateCounts();
+            showSuccessMessage('Action enregistrée avec succès ! ✅');
+        }
+
+        function editAction(id) {
+            const action = actions.find(a => a.id === id);
+            if (!action) return;
+
+            editingActionId = id;
+            document.getElementById('actionFormTitle').textContent = '✏️ Modifier l\'Action';
+            document.getElementById('actionId').value = action.id;
+            populateClientSelect('actionClientId');
+            document.getElementById('actionClientId').value = action.clientId;
+            document.getElementById('actionType').value = action.type;
+            document.getElementById('actionStatus').value = action.status;
+            document.getElementById('actionDescription').value = action.description;
+            openModal('actionFormModal');
+        }
+
+        function deleteAction(id) {
+            if (confirm('Êtes-vous sûr de vouloir supprimer cette action ?')) {
+                actions = actions.filter(a => a.id !== id);
+                renderActions();
+                updateCounts();
+                showSuccessMessage('Action supprimée avec succès ! ✅');
+            }
+        }
+
+        function openAddActionForClient(clientId) {
+            editingActionId = null;
+            document.getElementById('actionFormTitle').textContent = '➕ Ajouter une Action';
+            document.getElementById('actionForm').reset();
+            document.getElementById('actionId').value = '';
+            populateClientSelect('actionClientId');
+            document.getElementById('actionClientId').value = clientId;
+            openModal('actionFormModal');
+        }
+
+        // Meeting Functions
+        function saveMeeting(event) {
+            event.preventDefault();
+            
+            const clientId = document.getElementById('meetingClientId').value;
+            const client = clients.find(c => c.id === clientId);
+            const date = document.getElementById('meetingDate').value;
+            const time = document.getElementById('meetingTime').value;
+            
+            const meetingData = {
+                id: document.getElementById('meetingId').value || generateId(),
+                clientId: clientId,
+                clientName: client.name,
+                date: date,
+                time: time,
+                type: document.getElementById('meetingType').value,
+                meetLink: document.getElementById('meetingLink').value,
+                notes: document.getElementById('meetingNotes').value
+            };
+
+            if (document.getElementById('meetingId').value) {
+                // Edit existing
+                const index = meetings.findIndex(m => m.id === meetingData.id);
+                meetings[index] = meetingData;
+            } else {
+                // Add new
+                meetings.push(meetingData);
+            }
+
+            // Update client's next meeting
+            const clientIndex = clients.findIndex(c => c.id === clientId);
+            clients[clientIndex].nextMeeting = `${date} ${time}`;
+
+            closeModal('meetingFormModal');
+            renderMeetings();
+            renderClients();
+            updateCounts();
+            showSuccessMessage('Réunion planifiée avec succès ! ✅');
+        }
+
+        function editMeeting(id) {
+            const meeting = meetings.find(m => m.id === id);
+            if (!meeting) return;
+
+            editingMeetingId = id;
+            document.getElementById('meetingFormTitle').textContent = '✏️ Modifier la Réunion';
+            document.getElementById('meetingId').value = meeting.id;
+            populateClientSelect('meetingClientId');
+            document.getElementById('meetingClientId').value = meeting.clientId;
+            document.getElementById('meetingDate').value = meeting.date;
+            document.getElementById('meetingTime').value = meeting.time;
+            document.getElementById('meetingType').value = meeting.type;
+            document.getElementById('meetingLink').value = meeting.meetLink || '';
+            document.getElementById('meetingNotes').value = meeting.notes;
+            openModal('meetingFormModal');
+        }
+
+        function deleteMeeting(id) {
+            if (confirm('Êtes-vous sûr de vouloir supprimer cette réunion ?')) {
+                meetings = meetings.filter(m => m.id !== id);
+                renderMeetings();
+                updateCounts();
+                showSuccessMessage('Réunion supprimée avec succès ! ✅');
+            }
+        }
+
+        function openAddMeetingForClient(clientId) {
+            editingMeetingId = null;
+            document.getElementById('meetingFormTitle').textContent = '➕ Planifier une Réunion';
+            document.getElementById('meetingForm').reset();
+            document.getElementById('meetingId').value = '';
+            populateClientSelect('meetingClientId');
+            document.getElementById('meetingClientId').value = clientId;
+            openModal('meetingFormModal');
+        }
+
+        // Utility Functions
+        function populateClientSelect(selectId) {
+            const select = document.getElementById(selectId);
+            select.innerHTML = '<option value="">Sélectionner un client</option>' +
+                clients.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+        }
+
+        function copyToClipboard(text) {
+            navigator.clipboard.writeText(text).then(() => {
+                showSuccessMessage('Lien copié dans le presse-papiers ! 📋');
+            });
+        }
+
+        function openModal(modalId) {
+            document.getElementById(modalId).classList.add('show');
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('show');
+        }
+
+        function showSuccessMessage(message) {
+            // Create temporary success message
+            const msg = document.createElement('div');
+            msg.className = 'success-message';
+            msg.textContent = message;
+            msg.style.position = 'fixed';
+            msg.style.top = '20px';
+            msg.style.right = '20px';
+            msg.style.zIndex = '10000';
+            document.body.appendChild(msg);
+            
+            setTimeout(() => {
+                msg.remove();
+            }, 3000);
+        }
+
+        function updateCounts() {
+            document.getElementById('clientsCount').textContent = clients.length;
+            document.getElementById('actionsCount').textContent = actions.filter(a => a.status !== 'termine').length;
+            document.getElementById('meetingsCount').textContent = meetings.length;
+        }
+
+        // Navigation
+        document.querySelectorAll('.nav-item').forEach(item => {
+            item.addEventListener('click', function() {
+                currentView = this.getAttribute('data-view');
+                
+                // Update active nav item
+                document.querySelectorAll('.nav-item').forEach(nav => nav.classList.remove('active'));
+                this.classList.add('active');
+                
+                // Update page title
+                const titles = {
+                    'clients': '👥 Gestion des Clients',
+                    'actions': '📋 Actions & Tickets',
+                    'meetings': '📅 Réunions Planifiées'
+                };
+                document.getElementById('pageTitle').textContent = titles[currentView];
+                
+                // Update add button text
+                const buttonTexts = {
+                    'clients': 'Nouveau Client',
+                    'actions': 'Nouvelle Action',
+                    'meetings': 'Nouvelle Réunion'
+                };
+                document.getElementById('addBtnText').textContent = buttonTexts[currentView];
+                
+                // Show/hide filter
+                document.getElementById('filterGroup').style.display = currentView === 'clients' ? 'flex' : 'none';
+                
+                // Switch views
+                document.querySelectorAll('.view-content').forEach(content => content.classList.remove('active'));
+                document.getElementById(`${currentView}View`).classList.add('active');
+            });
+        });
+
+        // Search and Filter
+        document.getElementById('searchInput').addEventListener('input', function() {
+            renderClients(document.getElementById('planFilter').value, this.value);
+        });
+
+        document.getElementById('planFilter').addEventListener('change', function() {
+            renderClients(this.value, document.getElementById('searchInput').value);
+        });
+
+        // Modal Close on outside click
+        document.querySelectorAll('.modal-overlay').forEach(modal => {
+            modal.addEventListener('click', function(e) {
+                if (e.target === this) {
+                    this.classList.remove('show');
+                }
+            });
+        });
+
+        // Mobile Menu Toggle
+        document.getElementById('mobileMenuToggle').addEventListener('click', () => {
+            document.getElementById('sidebar').classList.toggle('mobile-open');
+        });
+
+        // Close sidebar when clicking outside on mobile
+        document.addEventListener('click', function(e) {
+            const sidebar = document.getElementById('sidebar');
+            const toggle = document.getElementById('mobileMenuToggle');
+            if (window.innerWidth <= 768 && 
+                !sidebar.contains(e.target) && 
+                !toggle.contains(e.target) && 
+                sidebar.classList.contains('mobile-open')) {
+                sidebar.classList.remove('mobile-open');
+            }
+        });
+
+        // Initial render
+        renderClients();
+        renderActions();
+        renderMeetings();
+        updateCounts();
+    </script>
+</body>
+</html>
